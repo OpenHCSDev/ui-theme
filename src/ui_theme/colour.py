@@ -17,17 +17,19 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 if TYPE_CHECKING:
     from ui_theme.backend import TerminalBackend
+
+_Palette = TypeVar("_Palette")
 
 
 class ThemeValue:
     """A declared theme value knows how a backend writes its CSS variable."""
 
     @abstractmethod
-    def variable[Palette](self, backend: TerminalBackend[Palette]) -> str:
+    def variable(self, backend: TerminalBackend[_Palette]) -> str:
         """Write this value through the terminal backend that owns its format."""
         raise NotImplementedError
 
@@ -39,7 +41,7 @@ class Colour(ThemeValue, ABC):
     # reading them from a palette.
     from_terminal: ClassVar[bool] = False
 
-    def variable[Palette](self, backend: TerminalBackend[Palette]) -> str:
+    def variable(self, backend: TerminalBackend[_Palette]) -> str:
         return backend.colour_variable(self)
 
     @abstractmethod

@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping
 from functools import cached_property
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, ClassVar, Self, cast
+from typing import TYPE_CHECKING, ClassVar, Self, TypeVar, cast
 
 from metaclass_registry import AutoRegisterMeta  # type: ignore[import-untyped]
 
@@ -477,13 +477,16 @@ class MutedColour(TextBlendColour):
     least = 0.6
 
 
+_Palette = TypeVar("_Palette")
+
+
 class TextStyle(ThemeValue, Enum):
     """How an element's text is emphasised."""
 
     NONE = "none"
     REVERSE = "reverse"
 
-    def variable[Palette](self, backend: TerminalBackend[Palette]) -> str:
+    def variable(self, backend: TerminalBackend[_Palette]) -> str:
         return backend.text_style(self)
 
 
