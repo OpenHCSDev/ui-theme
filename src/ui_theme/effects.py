@@ -318,7 +318,7 @@ class GradientSweep(Effect[Gradient]):
 
 
 @dataclass(frozen=True)
-class BreathingSweep(Effect[Ribbon]):
+class BreathingSweep(Motion[Ribbon]):
     """A tapered gradient travels, shrinks and expands; its size is never progress."""
 
     stops: tuple[type[ThemeColour], ...]
@@ -328,7 +328,6 @@ class BreathingSweep(Effect[Ribbon]):
     maximum_width: float
     minimum_thickness: float
     maximum_thickness: float
-    frames_per_second: float
     duration: float | None = None
 
     def frame(self, elapsed: float) -> Ribbon:
@@ -399,7 +398,7 @@ class Fade(TextFade):
 
 
 @dataclass(frozen=True)
-class CrossingBand(Effect[Band]):
+class CrossingBand(Motion[Band]):
     """A band of `width` whose leading edge travels from before a line to past its end.
 
     Members differ only in how far through the crossing they are at a moment: once, or
@@ -408,7 +407,6 @@ class CrossingBand(Effect[Band]):
 
     colour: type[ThemeColour]
     width: float
-    frames_per_second: float
 
     @abstractmethod
     def travelled(self, elapsed: float) -> float:
@@ -490,32 +488,34 @@ CURSOR_BLINK = Pulse(
 # cell is expensive. A third of the name's width keeps the wave readable on a short name
 # without washing a long one; the period is slower than the spinner's 10fps flicker,
 # which read as urgency rather than as work.
-NAME_WAVE = BandSweep(AccentColour, width=0.34, period=1.4, frames_per_second=20)
+NAME_WAVE = BandSweep(AccentColour, width=0.34, period=1.4)
 
 # The busy indicator while an agent works.
 ACTIVITY_SWEEP = BreathingSweep(
     (PrimaryColour, AccentColour, SecondaryColour),
     period=3.2, breathing_period=2.7, minimum_width=0.32, maximum_width=0.64,
-    minimum_thickness=0.5, maximum_thickness=0.5, frames_per_second=20,
+    minimum_thickness=0.5, maximum_thickness=0.5,
 )
 
 # Goal standby is a quiet marker, not a claim of active work.
 STANDBY_PULSE = Pulse(
     BackgroundColour, MutedColour, minimum=0.45, maximum=1.0,
-    period=1.6, frames_per_second=20,
+    period=1.6, frames_per_second=60,
 )
 
 # A message that has just arrived: its colour fades from the accent to its own.
-NEW_MESSAGE = Fade(AccentColour, AccentColour, duration=0.4, frames_per_second=30)
+NEW_MESSAGE = Fade(AccentColour, AccentColour, duration=0.4, frames_per_second=60)
 
 # Changed text rises from the background into each run's own colour.
-NEW_TEXT = Fade(BackgroundColour, ForegroundColour, duration=0.35, frames_per_second=30)
+NEW_TEXT = Fade(BackgroundColour, ForegroundColour, duration=0.35, frames_per_second=60)
 
-# Sidebar placement and appearance share one duration, cadence and easing.
+# Sidebar placement and appearance share one duration and easing at the display's own rate.
 _SIDEBAR_DURATION = 0.25
-_SIDEBAR_FPS = 60
-SIDEBAR_ENTER = Transition(Amount, 0.0, 1.0, _SIDEBAR_DURATION, _SIDEBAR_FPS)
-SIDEBAR_EXIT = Transition(Amount, 1.0, 0.0, _SIDEBAR_DURATION, _SIDEBAR_FPS)
+SIDEBAR_ENTER = Glide(Amount, 0.0, 1.0, _SIDEBAR_DURATION)
+SIDEBAR_EXIT = Glide(Amount, 1.0, 0.0, _SIDEBAR_DURATION)
+
+# A floating menu or popover opening at the display's own rate.
+POPUP_ENTER = Glide(Amount, 0.0, 1.0, 0.14)
 
 # The current tab's underline when a tab is chosen.
-TAB_WIPE = Wipe(AccentColour, width=0.35, duration=0.25, frames_per_second=60)
+TAB_WIPE = Wipe(AccentColour, width=0.35, duration=0.25)
