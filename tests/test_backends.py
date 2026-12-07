@@ -16,7 +16,11 @@ from ui_theme.colour import AnsiColour, Rgb, TerminalPalette
 from ui_theme.depth import TrueColourDepth
 from ui_theme.effects import (
     ACTIVITY_SWEEP,
+    NAME_WAVE,
     NEW_MESSAGE,
+    POPUP_ENTER,
+    SIDEBAR_ENTER,
+    SIDEBAR_EXIT,
     TAB_WIPE,
     Amount,
     Band,
@@ -175,7 +179,7 @@ def test_one_clock_runs_a_fade_and_a_wipe_in_both_backends_and_stops_when_they_f
             target = Target(backend, where)
             target.animation = clock.start(effect, target)
             targets.append(target)
-    assert timer.intervals[-1] == 1 / TAB_WIPE.frames_per_second
+    assert timer.intervals[-1] == clock.frame_interval
     run(clock, timer, 2.0)
     assert timer.intervals[-1] is None and not clock.running
     cell_fade, cell_wipe, css_fade, css_wipe = targets
@@ -252,6 +256,8 @@ class Moved:
 def test_motion_ticks_every_frame_the_medium_shows_and_a_fade_keeps_its_rate():
     timer = Timer()
     clock = AnimationClock(timer.intervals.append, timer, frame_interval=1 / 120)
+    for motion in (SIDEBAR_ENTER, SIDEBAR_EXIT, POPUP_ENTER, TAB_WIPE, ACTIVITY_SWEEP, NAME_WAVE):
+        assert isinstance(motion.cadence, DisplayRate)
     glide = Glide(Amount, 0.0, 1.0, 0.25)
     moved = Moved()
     moved.animation = clock.start(glide, moved)
