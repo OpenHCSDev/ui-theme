@@ -1,3 +1,4 @@
+import os
 """Colour values, schemes, the catalog, pywal's file and colour depth."""
 
 import json
@@ -40,7 +41,7 @@ def test_the_package_imports_no_ui_toolkit_and_nothing_of_comms():
         "print(','.join(bad))\n"
     )
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                            check=True, env={"PYTHONPATH": ":".join([str(SRC), *sys.path])})
+                            check=True, env={**{k: os.environ[k] for k in ("SYSTEMROOT", "PATH") if k in os.environ}, "PYTHONPATH": os.pathsep.join([str(SRC), *sys.path])})
     assert result.stdout.strip() == ""
 
 
@@ -84,8 +85,8 @@ def test_wal_file_rejects_what_pywal_does_not_write(change, metadata):
 
 
 def test_wal_directory_honours_pywal_cache_dir():
-    assert str(WalFile.directory({"HOME": "/h"})) == "/h/.cache/wal"
-    assert str(WalFile.directory({"HOME": "/h", "PYWAL_CACHE_DIR": "/w"})) == "/w"
+    assert WalFile.directory({"HOME": "/h"}).as_posix() == "/h/.cache/wal"
+    assert WalFile.directory({"HOME": "/h", "PYWAL_CACHE_DIR": "/w"}).as_posix() == "/w"
 
 
 @pytest.mark.parametrize("environment, depth", [
@@ -101,7 +102,7 @@ def test_colour_depth_of_terminal(environment, depth):
             "print(ColourDepth.of_terminal(json.loads(sys.argv[1])).name)")
     result = subprocess.run([sys.executable, "-c", code, json.dumps(environment)],
                             capture_output=True, text=True, check=True,
-                            env={"PYTHONPATH": ":".join([str(SRC), *sys.path])})
+                            env={**{k: os.environ[k] for k in ("SYSTEMROOT", "PATH") if k in os.environ}, "PYTHONPATH": os.pathsep.join([str(SRC), *sys.path])})
     assert result.stdout.strip() == depth
 
 
