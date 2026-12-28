@@ -34,7 +34,7 @@ class ColourDepth:
             return Ansi16Depth
         if curses is None:
             # No terminfo available: fall through to the TERM suffix heuristic.
-            return Palette256Depth if term.endswith("256color") else Ansi16Depth
+            return TrueColourDepth if term.endswith("-direct") else (Palette256Depth if term.endswith("256color") else Ansi16Depth)
         try:
             curses.setupterm(term, -1)
         except curses.error:
@@ -45,7 +45,7 @@ class ColourDepth:
                 return TrueColourDepth
             if curses.tigetnum("colors") >= 256:
                 return Palette256Depth
-        return Palette256Depth if term.endswith("256color") else Ansi16Depth
+        return TrueColourDepth if term.endswith("-direct") else (Palette256Depth if term.endswith("256color") else Ansi16Depth)
 
 
 class TrueColourDepth(ColourDepth):
