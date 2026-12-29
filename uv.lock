@@ -1,6 +1,6 @@
 version = 1
-revision = 3
-requires-python = ">=3.12"
+revision = 5
+requires-python = ">=3.11"
 
 [[package]]
 name = "colorama"
@@ -22,11 +22,11 @@ wheels = [
 
 [[package]]
 name = "metaclass-registry"
-version = "0.4.1"
+version = "0.5.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/96/9f/1dcd21d3a020a5ed79866c61625599035af79488c1a2e5c7daa9938a2a3f/metaclass_registry-0.4.1.tar.gz", hash = "sha256:990aecb8a30940c583ee42e83dacefb7d0a74d62e88e46b81fbda8e2716284ee", size = 46335, upload-time = "2026-10-16T23:04:29.744Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/8b/5dfae1a45eca196c1719885079e098feea597cfdd736677a45c81bb676aa/metaclass_registry-0.5.4.tar.gz", hash = "sha256:0d5cf65c5a1100fc26609d997917460ace85e313349217c51cd4f751c619c32f", size = 59529, upload-time = "2026-12-26T18:24:23.988Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/56/46/92cf4bc2a81273afafea88e4f325231d31188a682409fc90668902407caf/metaclass_registry-0.4.1-py3-none-any.whl", hash = "sha256:67d3a6511207dcd14fb20299ee5d38b715828789bd6e0713cde1ba038b82aad0", size = 32797, upload-time = "2026-10-16T23:04:28.303Z" },
+    { url = "https://files.pythonhosted.org/packages/39/6f/1c716b52d11a1b2da9176c0e2af3bf18680576df132b9e726651805cabf6/metaclass_registry-0.5.4-py3-none-any.whl", hash = "sha256:e41b4681ef7bbb477dcd914d77e0504faff1344f9736bf7715253f607d5c9c97", size = 44560, upload-time = "2026-12-26T18:24:22.746Z" },
 ]
 
 [[package]]
@@ -83,7 +83,7 @@ wheels = [
 
 [[package]]
 name = "ui-theme"
-version = "0.1.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "metaclass-registry" },
@@ -97,7 +97,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "metaclass-registry", specifier = ">=0.2.1" },
+    { name = "metaclass-registry", specifier = ">=0.5.4" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "terminaltexteffects", specifier = "==0.15.0" },
 ]
