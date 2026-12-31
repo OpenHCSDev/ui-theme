@@ -19,9 +19,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import cos, floor, tau
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar
+from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
 
 from ui_theme.colour import Rgb
 from ui_theme.scheme import (
@@ -38,14 +38,22 @@ from ui_theme.scheme import (
 if TYPE_CHECKING:
     from ui_theme.backend import Backend
 
-FrameT = TypeVar("FrameT", bound="Frame", covariant=True)
+FrameT = TypeVar("FrameT", covariant=True)
+_ThemeT = TypeVar("_ThemeT")
+_ColourT = TypeVar("_ColourT")
+_PaintT = TypeVar("_PaintT")
+_TargetT = TypeVar("_TargetT")
 
 
 class Frame(ABC):
     """What an effect shows at one moment."""
 
     @abstractmethod
-    def paint(self, backend: Backend[Any, Any, Any, Any], target: Any) -> Any:
+    def paint(
+        self,
+        backend: Backend[_ThemeT, _ColourT, _PaintT, _TargetT],
+        target: _TargetT,
+    ) -> _PaintT:
         """This frame in `backend`'s paint, for `target` (its geometry or element)."""
 
 
@@ -57,7 +65,7 @@ class Gradient(Frame):
     offset: float
 
     def at(self, position: float) -> tuple[type[ThemeColour], type[ThemeColour], float]:
-        """The two stops around `position` (0–1 along the line) and how far between them."""
+        """The two stops around `position` (0 to 1 along the line) and how far between them."""
         place = ((position - self.offset) % 1.0) * len(self.stops)
         index = int(place) % len(self.stops)
         return self.stops[index], self.stops[(index + 1) % len(self.stops)], place - int(place)
@@ -66,7 +74,7 @@ class Gradient(Frame):
         """Colour stops, blend and fraction of the target's ink height at this point."""
         return (*self.at(position), 1.0)
 
-    def paint(self, backend: Backend[Any, Any, Any, Any], target: Any) -> Any:
+    def paint(self, backend: Backend[_ThemeT, _ColourT, _PaintT, _TargetT], target: _TargetT) -> _PaintT:
         return backend.paint_gradient(self, target)
 
 
@@ -109,13 +117,13 @@ class Mix(Frame):
     def rgb(self, scheme: ColourScheme) -> Rgb:
         return scheme.rgb(self.start).blend(scheme.rgb(self.end), self.amount)
 
-    def paint(self, backend: Backend[Any, Any, Any, Any], target: Any) -> Any:
+    def paint(self, backend: Backend[_ThemeT, _ColourT, _PaintT, _TargetT], target: _TargetT) -> _PaintT:
         return backend.paint_mix(self, target)
 
 
 @dataclass(frozen=True)
 class Band(Frame):
-    """`colour` over `start`–`end`."""
+    """`colour` over `start` to `end`."""
 
     colour: type[ThemeColour]
     start: float
@@ -124,7 +132,7 @@ class Band(Frame):
     def covers(self, position: float) -> bool:
         return self.start <= position < self.end
 
-    def paint(self, backend: Backend[Any, Any, Any, Any], target: Any) -> Any:
+    def paint(self, backend: Backend[_ThemeT, _ColourT, _PaintT, _TargetT], target: _TargetT) -> _PaintT:
         return backend.paint_band(self, target)
 
 
@@ -134,18 +142,15 @@ class TextFrame(Frame):
 
     lines: tuple[tuple[tuple[str, Rgb | None], ...], ...]
 
-    def paint(self, backend: Backend[Any, Any, Any, Any], target: Any) -> Any:
+    def paint(self, backend: Backend[_ThemeT, _ColourT, _PaintT, _TargetT], target: _TargetT) -> _PaintT:
         return backend.paint_text(self, target)
 
 
 @dataclass(frozen=True)
-class Amount(Frame):
+class Amount:
     """A unitless paint amount; the frontend owns its physical rendering."""
 
     value: float
-
-    def paint(self, backend: object, target: object) -> float:
-        return self.value
 
 
 class Cadence(ABC):
@@ -459,10 +464,10 @@ class PlayedText(Effect[TextFrame]):
 
     frames: tuple[TextFrame, ...]
     frames_per_second: float
+    duration: float = field(init=False)
 
-    @property
-    def duration(self) -> float | None:  # type: ignore[override]
-        return len(self.frames) / self.frames_per_second
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "duration", len(self.frames) / self.frames_per_second)
 
     def phase_time(self, elapsed: float, now: float) -> float:
         return elapsed

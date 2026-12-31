@@ -45,7 +45,7 @@ ANSI_DARK = next(scheme for scheme in SCHEMES if scheme.name == "ansi-dark")
 NORD = next(scheme for scheme in SCHEMES if scheme.name == "nord")
 
 
-class CellBackend(Backend[dict, str, list, int], TerminalBackend[tuple]):
+class CellBackend(Backend[dict, str, list, int], TerminalBackend[tuple, str]):
     """A terminal: a paint is one row of cells, each a colour; ANSI colours stay native."""
 
     depth = TrueColourDepth
