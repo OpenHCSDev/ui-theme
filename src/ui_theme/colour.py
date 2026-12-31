@@ -17,21 +17,26 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
+from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 if TYPE_CHECKING:
     from ui_theme.backend import TerminalBackend
 
 _Palette = TypeVar("_Palette")
+_NativeColour = TypeVar("_NativeColour")
 
 
 class ThemeValue:
     """A declared theme value knows how a backend writes its CSS variable."""
 
     @abstractmethod
-    def variable(self, backend: TerminalBackend[_Palette]) -> str:
+    def variable(self, backend: TerminalBackend[_Palette, _NativeColour]) -> str:
         """Write this value through the terminal backend that owns its format."""
         raise NotImplementedError
+
+    def as_colour(self) -> Colour:
+        """Return this value as a Colour, or raise TypeError for non-colour theme values."""
+        raise TypeError(f"{type(self).__qualname__} is not a Colour")
 
 
 class Colour(ThemeValue, ABC):
@@ -41,15 +46,18 @@ class Colour(ThemeValue, ABC):
     # reading them from a palette.
     from_terminal: ClassVar[bool] = False
 
-    def variable(self, backend: TerminalBackend[_Palette]) -> str:
+    def variable(self, backend: TerminalBackend[_Palette, _NativeColour]) -> str:
         return backend.colour_variable(self)
+
+    def as_colour(self) -> Colour:
+        return self
 
     @abstractmethod
     def rgb(self, palette: TerminalPalette, *, background: bool) -> Rgb:
         """This colour in 24 bits, reading terminal colours from `palette`."""
 
     @abstractmethod
-    def native(self, backend: TerminalBackend[Any]) -> Any:
+    def native(self, backend: TerminalBackend[_Palette, _NativeColour]) -> _NativeColour:
         """This colour as a terminal backend emits it."""
 
 
@@ -63,11 +71,17 @@ class Rgb(Colour):
     alpha: float = 1.0
 
     @classmethod
+    def from_hex_digits(cls, hex_digits: str, alpha: float = 1.0) -> Rgb:
+        if len(hex_digits) != 6:
+            raise ValueError(f"Expected 6 hex digits, got {hex_digits!r}")
+        value = int(hex_digits, 16)
+        return cls(value >> 16, (value >> 8) & 0xFF, value & 0xFF, alpha)
+
+    @classmethod
     def parse(cls, text: str, alpha: float = 1.0) -> Rgb:
         if not (isinstance(text, str) and len(text) == 7 and text[0] == "#"):
             raise ValueError(f"Expected a #rrggbb colour, got {text!r}")
-        value = int(text[1:], 16)
-        return cls(value >> 16, (value >> 8) & 0xFF, value & 0xFF, alpha)
+        return cls.from_hex_digits(text[1:], alpha)
 
     @property
     def hex(self) -> str:
@@ -135,7 +149,7 @@ class Rgb(Colour):
     def rgb(self, palette: TerminalPalette, *, background: bool) -> Rgb:
         return self
 
-    def native(self, backend: TerminalBackend[Any]) -> Any:
+    def native(self, backend: TerminalBackend[_Palette, _NativeColour]) -> _NativeColour:
         return backend.rgb(self)
 
 
@@ -165,7 +179,7 @@ class AnsiColour(Colour):
     def rgb(self, palette: TerminalPalette, *, background: bool) -> Rgb:
         return palette.ansi[self.index]
 
-    def native(self, backend: TerminalBackend[Any]) -> Any:
+    def native(self, backend: TerminalBackend[_Palette, _NativeColour]) -> _NativeColour:
         return backend.ansi(self)
 
 
@@ -183,7 +197,7 @@ class TerminalDefault(Colour):
     def rgb(self, palette: TerminalPalette, *, background: bool) -> Rgb:
         return palette.background if background else palette.foreground
 
-    def native(self, backend: TerminalBackend[Any]) -> Any:
+    def native(self, backend: TerminalBackend[_Palette, _NativeColour]) -> _NativeColour:
         return backend.terminal_default()
 
 
@@ -213,7 +227,7 @@ def require_terminal_palette() -> TerminalPalette:
 
 @dataclass(frozen=True)
 class TerminalPalette(PaletteSource):
-    """A terminal's colours: ANSI 0–15, the default foreground and background, the cursor."""
+    """A terminal's colours: ANSI 0 to 15, the default foreground and background, the cursor."""
 
     background: Rgb
     foreground: Rgb

@@ -10,15 +10,29 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import ClassVar
 
-try:
-    import curses
-except ModuleNotFoundError:
-    # Python-for-Android and some embedded builds ship without `_curses`; a Qt or
-    # non-terminal frontend never calls this path anyway, so the module import
-    # must not fail just because terminfo is unavailable. The `of_terminal`
-    # terminfo branch is skipped when `curses` is `None`, and the TERM suffix
-    # heuristic answers.
-    curses = None  # type: ignore[assignment]
+
+def _terminfo_depth(term: str) -> type[ColourDepth] | None:
+    try:
+        import curses
+    except ModuleNotFoundError:
+        return None
+    try:
+        curses.setupterm(term, -1)
+    except curses.error:
+        return None
+    if curses.tigetflag("Tc") == 1 or curses.tigetflag("RGB") == 1:
+        return TrueColourDepth
+    if curses.tigetnum("colors") >= 256:
+        return Palette256Depth
+    return None
+
+
+def _term_suffix_depth(term: str) -> type[ColourDepth]:
+    if term.endswith("-direct"):
+        return TrueColourDepth
+    if term.endswith("256color"):
+        return Palette256Depth
+    return Ansi16Depth
 
 
 class ColourDepth:
@@ -32,20 +46,8 @@ class ColourDepth:
         term = environment.get("TERM", "")
         if not term or term in ("dumb", "unknown"):
             return Ansi16Depth
-        if curses is None:
-            # No terminfo available: fall through to the TERM suffix heuristic.
-            return TrueColourDepth if term.endswith("-direct") else (Palette256Depth if term.endswith("256color") else Ansi16Depth)
-        try:
-            curses.setupterm(term, -1)
-        except curses.error:
-            # No terminfo entry for TERM: the name is all the terminal said.
-            pass
-        else:
-            if curses.tigetflag("Tc") == 1 or curses.tigetflag("RGB") == 1:
-                return TrueColourDepth
-            if curses.tigetnum("colors") >= 256:
-                return Palette256Depth
-        return TrueColourDepth if term.endswith("-direct") else (Palette256Depth if term.endswith("256color") else Ansi16Depth)
+        detected = _terminfo_depth(term)
+        return _term_suffix_depth(term) if detected is None else detected
 
 
 class TrueColourDepth(ColourDepth):

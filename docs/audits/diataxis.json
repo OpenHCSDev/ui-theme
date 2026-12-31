@@ -1,0 +1,188 @@
+[
+  {
+    "path": "README.md",
+    "source_sha256": "5d53af76eb0a5b5fb678c08ecdc6e7454e3c42322f60df4631b9c9f2f5ac8092",
+    "audience": [
+      "frontend authors",
+      "OpenHCSDev contributors"
+    ],
+    "user_need": "Understand the nine toolkit-free modules provided by ui-theme at a glance.",
+    "diataxis": "explanation",
+    "authority": [
+      {
+        "path": "src/ui_theme/__init__.py",
+        "sha256": "85492d2600e59e0daf00b51343791ea444486e8dde48dbe0627054cc6d82e65b",
+        "role": "Declares the toolkit-free package boundary and backend contract summary."
+      },
+      {
+        "path": "src/ui_theme/backend.py",
+        "sha256": "9fdede8f4c9f6b6c80a7834fa2747793780008deb039dd5ef21e5cae959679c3",
+        "role": "Defines the Backend and TerminalBackend ABCs implemented by frontends.",
+        "symbols": [
+          "Backend",
+          "TerminalBackend"
+        ]
+      }
+    ],
+    "findings": [],
+    "disposition": "keep",
+    "validation": [
+      "release-ops validate-docs --require-audit --require-quadrants"
+    ]
+  },
+  {
+    "path": "docs/source/index.rst",
+    "source_sha256": "e67589939dd208f5de0e98b5d1e43b8342d76f7be6ebb18578d1667f9f63b7b9",
+    "audience": [
+      "frontend authors",
+      "application developers"
+    ],
+    "user_need": "Navigate ui-theme tutorials, how-to guides, explanations, and reference tables.",
+    "diataxis": "reference",
+    "authority": [
+      {
+        "path": "pyproject.toml",
+        "sha256": "78e0c2c26f788819ad9f0525a4a148825eb00c24c6cd5ed39ab762dec5473b2f",
+        "role": "Declares package metadata, dependencies, and Sphinx Diataxis build policy."
+      }
+    ],
+    "findings": [],
+    "disposition": "keep",
+    "validation": [
+      "release-ops build-docs"
+    ]
+  },
+  {
+    "path": "docs/source/tutorials/render_a_scheme_and_effect.rst",
+    "source_sha256": "84751fc6f92b198118d6ba40dc749bcac84cedf58c9c10660c779beacf87c6f9",
+    "audience": [
+      "new frontend authors"
+    ],
+    "user_need": "Resolve semantic colours from a built-in scheme and run an effect on AnimationClock.",
+    "diataxis": "tutorial",
+    "authority": [
+      {
+        "path": "src/ui_theme/clock.py",
+        "sha256": "b9a392494780dd120f9a6fb1a1738d0658e70d29cc01373e3f3c619b31a6e800",
+        "role": "Owns AnimationClock.start and Animation.frame execution semantics.",
+        "symbols": [
+          "Animation",
+          "AnimationClock"
+        ]
+      },
+      {
+        "path": "src/ui_theme/catalog.py",
+        "sha256": "425915914466cd4d2aa1ed087be2660466900f7049dd093498b9a1ea75c4aae3",
+        "role": "Supplies built-in SCHEMES entries including nord."
+      }
+    ],
+    "findings": [],
+    "disposition": "keep",
+    "validation": [
+      "release-ops validate-docs --require-audit --require-quadrants"
+    ]
+  },
+  {
+    "path": "docs/source/how_to/decode_pywal_and_terminal_depth.rst",
+    "source_sha256": "189e0a5f36249c0896b58b88959c3bedddd92938ffac3eefe290022c17507ecc",
+    "audience": [
+      "terminal frontend authors"
+    ],
+    "user_need": "Decode pywal colors.json palettes and detect terminal colour depth safely.",
+    "diataxis": "how-to",
+    "authority": [
+      {
+        "path": "src/ui_theme/wal.py",
+        "sha256": "d71869284d89b1b269a2c19b456dd436390a88bb687e48c42a0c54d3c502fb17",
+        "role": "Implements strict pywal JSON validation and WalFile.scheme construction.",
+        "symbols": [
+          "WalFile"
+        ]
+      },
+      {
+        "path": "src/ui_theme/depth.py",
+        "sha256": "00d7fac7efd58e3683a8099c6e933b7b82ffa6ecec8ee916fff24f666c085ce4",
+        "role": "Implements ColourDepth.of_terminal environment and terminfo probing.",
+        "symbols": [
+          "ColourDepth"
+        ]
+      }
+    ],
+    "findings": [],
+    "disposition": "keep",
+    "validation": [
+      "release-ops validate-docs --require-audit --require-quadrants"
+    ]
+  },
+  {
+    "path": "docs/source/explanation/semantic_colours_and_cadence.rst",
+    "source_sha256": "95779448e1a65a14491f5573d0a8b9ac389588a20a736037462d32811d840692",
+    "audience": [
+      "UI architects",
+      "theme designers"
+    ],
+    "user_need": "Understand why tones use CIELAB lightness tiers and why motion uses display-rate cadence.",
+    "diataxis": "explanation",
+    "authority": [
+      {
+        "path": "src/ui_theme/scheme.py",
+        "sha256": "06866de1a76c98492ee0dd471cd34379cea3b7f0c746c531ba66b5ec605a041d",
+        "role": "Defines TIER_GAP lightness stepping and WCAG contrast search across resting surfaces.",
+        "symbols": [
+          "BlendColour",
+          "ToneColour",
+          "TextBlendColour"
+        ]
+      },
+      {
+        "path": "src/ui_theme/effects.py",
+        "sha256": "d79a88f28e14971b9a46f00355c98540c124ee6bdb2f10d31e8c5963df6982de",
+        "role": "Defines FixedRate colour stepping versus DisplayRate motion intervals.",
+        "symbols": [
+          "Cadence",
+          "FixedRate",
+          "DisplayRate"
+        ]
+      }
+    ],
+    "findings": [],
+    "disposition": "keep",
+    "validation": [
+      "release-ops build-docs"
+    ]
+  },
+  {
+    "path": "docs/source/reference/theme_declarations_and_frames.rst",
+    "source_sha256": "1c18927ecf6f06d67edc5fb43f49b5aeb79be4c18266c4d428b51c6f075c974e",
+    "audience": [
+      "frontend authors"
+    ],
+    "user_need": "Inspect live fields and registered subclasses of ColourScheme, ThemeColour, Frame, and Effect.",
+    "diataxis": "reference",
+    "authority": [
+      {
+        "path": "src/ui_theme/scheme.py",
+        "sha256": "56afbddbc6363bc494d2db4cc854c0c9f7e3945c891c644e260c057305eb25a2",
+        "role": "Declares ColourScheme fields and the auto-registered ThemeColour family.",
+        "symbols": [
+          "ColourScheme",
+          "ThemeColour"
+        ]
+      },
+      {
+        "path": "src/ui_theme/effects.py",
+        "sha256": "97b0a2ead7e033bf0a96166966e58f47a88ebeb3697e7dff62bee657ba155824",
+        "role": "Declares Frame and Effect families rendered by frontends.",
+        "symbols": [
+          "Frame",
+          "Effect"
+        ]
+      }
+    ],
+    "findings": [],
+    "disposition": "keep",
+    "validation": [
+      "release-ops build-docs"
+    ]
+  }
+]

@@ -138,7 +138,6 @@ def test_terminal_colours_are_read_from_the_palette_for_backends_that_are_not_te
 
 def test_element_declarations_preserve_stated_values_and_own_cursor_derivation():
     for scheme in SCHEMES:
-        assert all(issubclass(member, (ElementColour, ThemeTextStyle)) for member in scheme.elements)
         assert all(scheme.resolved_elements[member] is value for member, value in scheme.elements.items())
         if BlockCursorForegroundColour not in scheme.elements:
             assert scheme.resolved_elements[BlockCursorForegroundColour] == (

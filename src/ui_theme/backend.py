@@ -13,7 +13,8 @@ a terminal palette to their palette type, and they have a colour depth.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Generic, TypeVar
+from typing import Generic
+from typing_extensions import TypeVar
 
 from ui_theme.colour import AnsiColour, Colour, Rgb, TerminalPalette
 from ui_theme.depth import ColourDepth
@@ -25,6 +26,7 @@ ColourT = TypeVar("ColourT")
 PaintT = TypeVar("PaintT")
 TargetT = TypeVar("TargetT")
 PaletteT = TypeVar("PaletteT")
+NativeColourT = TypeVar("NativeColourT", default=object)
 
 
 class Backend(ABC, Generic[ThemeT, ColourT, PaintT, TargetT]):
@@ -55,7 +57,7 @@ class Backend(ABC, Generic[ThemeT, ColourT, PaintT, TargetT]):
     def paint_text(self, frame: TextFrame, target: TargetT) -> PaintT: ...
 
 
-class TerminalBackend(Generic[PaletteT]):
+class TerminalBackend(Generic[PaletteT, NativeColourT]):
     """The terminal capability; a terminal frontend's backend mixes it in."""
 
     depth: type[ColourDepth]
@@ -65,16 +67,16 @@ class TerminalBackend(Generic[PaletteT]):
         """`palette` as the palette this terminal maps ANSI colours to."""
 
     @abstractmethod
-    def rgb(self, colour: Rgb) -> Any: ...
+    def rgb(self, colour: Rgb) -> NativeColourT: ...
 
     @abstractmethod
-    def ansi(self, colour: AnsiColour) -> Any: ...
+    def ansi(self, colour: AnsiColour) -> NativeColourT: ...
 
     @abstractmethod
-    def terminal_default(self) -> Any: ...
+    def terminal_default(self) -> NativeColourT: ...
 
     @abstractmethod
-    def text_style(self, style: TextStyle) -> Any: ...
+    def text_style(self, style: TextStyle) -> str: ...
 
     @abstractmethod
     def colour_variable(self, colour: Colour) -> str:

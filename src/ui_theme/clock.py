@@ -15,9 +15,9 @@ from dataclasses import dataclass
 from time import monotonic
 from typing import Generic, Protocol, TypeVar
 
-from ui_theme.effects import Effect, Frame
+from ui_theme.effects import Effect
 
-FrameT = TypeVar("FrameT", bound=Frame, covariant=True)
+FrameT = TypeVar("FrameT", covariant=True)
 
 
 class AnimationTarget(Protocol):
@@ -89,7 +89,7 @@ class AnimationClock:
         # advance this instant and invalidate the due targets together.
         self.time = now()
         self.enabled = enabled
-        self.running: dict[Animation[Frame], AnimationTarget] = {}
+        self.running: dict[Animation[object], AnimationTarget] = {}
         self._interval: float | None = None
 
     @property
@@ -140,7 +140,7 @@ class AnimationClock:
         self._refresh({})
 
     def _refresh(self, visible: dict[AnimationTarget, bool]) -> None:
-        def _interval(animation: Animation[Frame], target: AnimationTarget) -> float | None:
+        def _interval(animation: Animation[object], target: AnimationTarget) -> float | None:
             if target not in visible:
                 visible[target] = target.animation_visible
             if visible[target]:

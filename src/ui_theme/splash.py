@@ -8,12 +8,16 @@ the effect's state, so no terminal output is produced or parsed back.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING
 
 from ui_theme.colour import Rgb
 from ui_theme.effects import PlayedText, TextFrame
 from ui_theme.scheme import AccentColour, ColourScheme, PrimaryColour, SecondaryColour, ThemeColour
+
+if TYPE_CHECKING:
+    from terminaltexteffects.engine.terminal import Terminal
 
 
 @dataclass(frozen=True)
@@ -47,12 +51,12 @@ class TextEffect:
         return PlayedText(tuple(kept), self.frames_per_second)
 
 
-def _advance(iterator: Any) -> Any:
+def _advance(iterator: Iterator[str]) -> Iterator[None]:
     for _ in iterator:
-        yield
+        yield None
 
 
-def _text_frame(terminal: Any) -> TextFrame:
+def _text_frame(terminal: Terminal) -> TextFrame:
     canvas = terminal.canvas
     rows: list[list[tuple[str, Rgb | None]]] = [
         [(" ", None)] * canvas.right for _ in range(canvas.top)]
@@ -64,7 +68,7 @@ def _text_frame(terminal: Any) -> TextFrame:
             continue
         visual = character.animation.current_character_visual
         colours = visual.colors
-        colour = (Rgb.parse("#" + colours.fg_color.rgb_color)
+        colour = (Rgb.from_hex_digits(colours.fg_color.rgb_color)
                   if colours is not None and colours.fg_color is not None else None)
         rows[canvas.top - coord.row][coord.column - 1] = (visual.symbol, colour)
     return TextFrame(tuple(tuple(row) for row in rows))

@@ -13,9 +13,9 @@ from collections.abc import Callable, Mapping
 from functools import cached_property
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, ClassVar, Self, TypeVar, cast
+from typing import TYPE_CHECKING, ClassVar, Self, TypeVar
 
-from metaclass_registry import AutoRegisterMeta  # type: ignore[import-untyped]
+from metaclass_registry import AutoRegisterMeta
 
 from ui_theme.colour import (
     Colour,
@@ -113,7 +113,7 @@ class ElementColour(ThemeColour):
 
     @classmethod
     def value(cls, scheme: ColourScheme) -> Colour:
-        return cast(Colour, scheme.elements[cls])
+        return scheme.elements[cls].as_colour()
 
     @classmethod
     def rgb(cls, scheme: ColourScheme) -> Rgb:
@@ -129,6 +129,7 @@ class DerivedElementColour(ElementColour):
         return super().value(scheme) if cls in scheme.elements else cls.derive(scheme)
 
     @classmethod
+    @abstractmethod
     def derive(cls, scheme: ColourScheme) -> Colour:
         raise NotImplementedError
 
@@ -478,6 +479,7 @@ class MutedColour(TextBlendColour):
 
 
 _Palette = TypeVar("_Palette")
+_NativeColour = TypeVar("_NativeColour")
 
 
 class TextStyle(ThemeValue, Enum):
@@ -486,7 +488,7 @@ class TextStyle(ThemeValue, Enum):
     NONE = "none"
     REVERSE = "reverse"
 
-    def variable(self, backend: TerminalBackend[_Palette]) -> str:
+    def variable(self, backend: TerminalBackend[_Palette, _NativeColour]) -> str:
         return backend.text_style(self)
 
 
@@ -516,7 +518,7 @@ class ColourScheme:
     @property
     def resolved_colours(self) -> Mapping[type[ThemeColour], Colour]:
         elements = self.resolved_elements
-        return {**self.colours, **{member: cast(Colour, elements[member])
+        return {**self.colours, **{member: elements[member].as_colour()
                                   for member in ElementColour.members() if member in elements}}
 
     @property

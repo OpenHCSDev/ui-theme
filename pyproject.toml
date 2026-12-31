@@ -1,24 +1,49 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
 name = "ui-theme"
-version = "0.2.1"
+version = "0.3.0"
 description = "Colour schemes, pywal, colour depth and animated effects for any UI backend"
+readme = "README.md"
 authors = [{name = "Tristan Simas", email = "tristan.simas@mail.mcgill.ca"}]
 license = {text = "MIT"}
 requires-python = ">=3.11"
 dependencies = [
-    "metaclass-registry>=0.5.4",
+    "metaclass-registry>=0.5.8",
     "terminaltexteffects==0.15.0",
+    "typing-extensions>=4.12.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = [
+    "pytest>=8.0",
+]
+docs = [
+    "docutils>=0.20",
+    "sphinx>=8.0",
+    "sphinx-rtd-theme>=3.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ui_theme"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.release-ops.test-slop]
+strict_by_default = true
+
+[tool.release-ops.docs]
+doc_root = "docs/source"
+audit_root = "docs/audits"
+require_audit = true
+require_quadrants = true
+project_title = "ui-theme"
+
+[tool.release-ops.website]
+display_title = "ui-theme"
+tagline = "Semantic colour schemes, pywal palette decoding, terminal colour depth, and cadence-aware animated effects for any UI backend."
+docs_url = "https://openhcsdev.github.io/ui-theme/"
+github_repo = "OpenHCSDev/ui-theme"

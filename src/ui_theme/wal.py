@@ -14,7 +14,6 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from ui_theme.colour import Rgb, TerminalPalette
 from ui_theme.scheme import ColourScheme, scheme_of_palette
@@ -23,13 +22,27 @@ COLOURS = tuple(f"color{index}" for index in range(16))
 SPECIAL = ("background", "foreground", "cursor")
 
 
-def _exact(value: Any, keys: tuple[str, ...], where: str,
-           *, optional: tuple[str, ...] = ()) -> Mapping[str, Any]:
+def _exact(
+    value: object,
+    keys: tuple[str, ...],
+    where: str,
+    *,
+    optional: tuple[str, ...] = (),
+) -> Mapping[str, object]:
     if not isinstance(value, dict) or not set(keys) <= set(value) <= set(keys + optional):
         found = sorted(value) if isinstance(value, dict) else type(value).__name__
-        raise ValueError(f"pywal's {where} requires keys {list(keys)}"
-                         f" with optional {list(optional)}, not {found}")
-    return value
+        raise ValueError(
+            f"pywal's {where} requires keys {list(keys)}"
+            f" with optional {list(optional)}, not {found}"
+        )
+    return {str(k): v for k, v in value.items()}
+
+
+def _require_str(mapping: Mapping[str, object], key: str, where: str) -> str:
+    val = mapping[key]
+    if not isinstance(val, str):
+        raise ValueError(f"pywal's {where}.{key} is a string, not {val!r}")
+    return val
 
 
 @dataclass(frozen=True)
@@ -50,17 +63,22 @@ class WalFile:
         return Path(configured) if configured else Path(environment["HOME"]) / ".cache" / "wal"
 
     @classmethod
-    def decode(cls, data: Any) -> WalFile:
-        top = _exact(data, ("wallpaper", "alpha", "special", "colors"), "file",
-                     optional=("checksum",))
+    def decode(cls, data: object) -> WalFile:
+        top = _exact(
+            data,
+            ("wallpaper", "alpha", "special", "colors"),
+            "file",
+            optional=("checksum",),
+        )
         special = _exact(top["special"], SPECIAL, "special")
         colours = _exact(top["colors"], COLOURS, "colors")
-        for key in ("wallpaper", "alpha"):
-            if not isinstance(top[key], str):
-                raise ValueError(f"pywal's {key} is a string, not {top[key]!r}")
-        background, foreground, cursor = (Rgb.parse(special[key]) for key in SPECIAL)
-        return cls(top["wallpaper"], top["alpha"], TerminalPalette(
-            background, foreground, cursor, tuple(Rgb.parse(colours[key]) for key in COLOURS)))
+        wallpaper = _require_str(top, "wallpaper", "file")
+        alpha = _require_str(top, "alpha", "file")
+        background, foreground, cursor = (
+            Rgb.parse(_require_str(special, key, "special")) for key in SPECIAL
+        )
+        ansi = tuple(Rgb.parse(_require_str(colours, key, "colors")) for key in COLOURS)
+        return cls(wallpaper, alpha, TerminalPalette(background, foreground, cursor, ansi))
 
     @classmethod
     def read(cls, path: Path) -> WalFile:
